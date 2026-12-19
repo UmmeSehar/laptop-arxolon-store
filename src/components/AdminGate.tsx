@@ -6,8 +6,8 @@ import { isAdminUnlocked, unlockAdmin } from "../api/store";
 import { useToast } from "../store/toast";
 
 /**
- * Small lock button pinned to the bottom-right corner.
- * Management enters the admin password here to reach the dashboard.
+- Small lock button pinned to the bottom-right corner.
+- Management enters the admin password here to reach the dashboard.
  */
 export function AdminGate() {
   const [open, setOpen] = useState(false);
@@ -37,16 +37,16 @@ export function AdminGate() {
     <>
       <button
         onClick={() => (isAdminUnlocked() ? goAdmin() : setOpen(true))}
-        className="group fixed bottom-5 right-5 z-40 flex h-12 items-center gap-2 rounded-full bg-ink pl-3.5 pr-4 text-white shadow-[0_12px_30px_-8px_rgba(10,14,19,0.6)] transition hover:bg-accent"
+        className="group fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-4 sm:bottom-5 sm:right-5 z-40 flex h-12 max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full bg-ink pl-3.5 pr-4 text-white shadow-[0_12px_30px_-8px_rgba(10,14,19,0.6)] transition hover:bg-accent"
         title="Management access"
         aria-label="Management access"
       >
         {isAdminUnlocked() ? (
-          <ShieldCheck size={17} className="text-neon group-hover:text-white" />
+          <ShieldCheck size={17} className="shrink-0 text-neon group-hover:text-white" />
         ) : (
-          <Lock size={16} />
+          <Lock size={16} className="shrink-0" />
         )}
-        <span className="text-xs font-bold uppercase tracking-wider">Manage</span>
+        <span className="truncate text-xs font-bold uppercase tracking-wider">Manage</span>
       </button>
 
       <AnimatePresence>
@@ -64,9 +64,9 @@ export function AdminGate() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92, y: 16 }}
               transition={{ type: "spring", damping: 26, stiffness: 320 }}
-              className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-white shadow-2xl"
+              className="fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto overflow-x-hidden rounded-3xl bg-white shadow-2xl"
             >
-              <div className="relative bg-ink px-6 pb-7 pt-6 text-white">
+              <div className="relative bg-ink px-4 sm:px-6 pb-7 pt-6 text-white">
                 <button
                   onClick={() => setOpen(false)}
                   className="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full bg-white/10 transition hover:bg-white/20"
@@ -83,7 +83,7 @@ export function AdminGate() {
                 </p>
               </div>
 
-              <div className="px-6 py-6">
+              <div className="min-w-0 px-4 sm:px-6 py-6">
                 <label className="label" htmlFor="admin-pw">
                   Admin Password
                 </label>
@@ -98,7 +98,7 @@ export function AdminGate() {
                   }}
                   onKeyDown={(e) => e.key === "Enter" && handleUnlock()}
                   placeholder="••••••••"
-                  className="input"
+                  className="input w-full min-w-0"
                 />
                 {error && <p className="field-error">{error}</p>}
                 <button onClick={handleUnlock} className="btn-primary mt-4 w-full py-3">
