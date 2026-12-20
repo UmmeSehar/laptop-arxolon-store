@@ -1,4 +1,6 @@
+import { useRef } from "react";
 import { Link } from "react-router-dom";
+import { motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
   BadgeCheck,
@@ -71,25 +73,35 @@ export function Home() {
   const featured = products.filter((p) => p.featured).slice(0, 4);
   const heroDeal = deals[0] ?? products[0];
 
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.04, 1.14]);
+  const cardY = useTransform(scrollYProgress, [0, 1], [0, -28]);
+
   const categoryCount = (cat: string) =>
     products.filter((p) => p.category === cat).length;
 
   return (
     <>
       {/* ================= HERO ================= */}
-      <section className="relative overflow-hidden bg-ink text-white">
-        <img
+      <section ref={heroRef} className="relative overflow-hidden bg-ink text-white">
+        <motion.img
           src="/images/hero.jpg"
           alt=""
           aria-hidden
-          className="absolute inset-0 h-full w-full object-cover object-right opacity-60"
+          style={{ y: bgY, scale: bgScale }}
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-75 sm:object-right sm:opacity-60 will-change-transform"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/90 to-ink/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/75 to-ink/35 sm:bg-gradient-to-r sm:from-ink sm:via-ink/90 sm:to-ink/30" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-transparent" />
         <div className="grain absolute inset-0 opacity-[0.05]" />
 
-        <div className="container-x relative grid items-center gap-10 py-20 md:py-28 lg:grid-cols-[1.05fr_0.95fr]">
-          <div>
+        <div className="container-x relative grid items-center gap-8 py-14 sm:py-20 md:gap-10 md:py-28 lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="min-w-0">
             <span className="eyebrow inline-flex items-center gap-2 rounded-full border border-neon/40 bg-neon/10 px-4 py-1.5 text-neon">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-neon" />
               Pakistan's Trusted Laptop Store
@@ -104,7 +116,7 @@ export function Home() {
               </span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/65 md:text-lg">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70 md:text-lg">
               Gaming beasts, business ultrabooks and student favourites — 100%
               genuine, warranty-backed and delivered to your door. No login
               needed to browse or buy.
@@ -119,18 +131,18 @@ export function Home() {
               </Link>
             </div>
 
-            <dl className="mt-12 grid max-w-lg grid-cols-2 gap-6 sm:grid-cols-4">
+            <dl className="mt-10 grid max-w-lg grid-cols-2 gap-4 sm:mt-12 sm:grid-cols-4 sm:gap-6">
               {[
                 ["10+", "Years in Trade"],
                 ["5,000+", "Happy Customers"],
                 ["100%", "Genuine Stock"],
                 ["4.9★", "Customer Rating"],
               ].map(([value, label]) => (
-                <div key={label} className="border-l-2 border-neon/50 pl-3">
-                  <dt className="font-display text-xl font-bold md:text-2xl">
+                <div key={label} className="min-w-0 border-l-2 border-neon/50 pl-3">
+                  <dt className="font-display text-lg font-bold tabular-nums sm:text-xl md:text-2xl">
                     {value}
                   </dt>
-                  <dd className="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-white/45">
+                  <dd className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/50 sm:text-[11px]">
                     {label}
                   </dd>
                 </div>
@@ -138,15 +150,21 @@ export function Home() {
             </dl>
           </div>
 
-          {/* Floating deal card */}
+          {/* Floating deal card (mobile + desktop 3D/touch parallax) */}
           {heroDeal && (
-            <div className="relative hidden lg:block">
-              <div className="animate-floaty absolute -right-2 top-2 z-10 w-64 rounded-2xl border border-white/15 bg-white/10 p-4 shadow-2xl backdrop-blur-xl">
+            <motion.div
+              style={{ y: cardY }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, ease: "easeOut" }}
+              className="relative w-full max-w-sm lg:ml-auto lg:w-64 will-change-transform"
+            >
+              <div className="animate-floaty relative z-10 rounded-2xl border border-white/15 bg-white/10 p-4 shadow-2xl backdrop-blur-xl">
                 <div className="flex items-center gap-3">
                   <img
                     src={heroDeal.image}
                     alt={heroDeal.name}
-                    className="h-14 w-14 rounded-xl object-cover"
+                    className="h-14 w-14 shrink-0 rounded-xl object-cover"
                   />
                   <div className="min-w-0">
                     <p className="text-[10px] font-bold uppercase tracking-widest text-neon">
@@ -157,11 +175,11 @@ export function Home() {
                     </p>
                   </div>
                 </div>
-                <div className="mt-3 flex items-center justify-between">
-                  <span className="font-display text-lg font-bold">
+                <div className="mt-3 flex items-center justify-between gap-2">
+                  <span className="font-display text-lg font-bold tabular-nums">
                     {formatPKR(salePriceOf(heroDeal.price, heroDeal.discount))}
                   </span>
-                  <span className="badge bg-deal text-white">
+                  <span className="badge shrink-0 bg-deal text-white">
                     -{heroDeal.discount}%
                   </span>
                 </div>
@@ -172,8 +190,8 @@ export function Home() {
                   Grab this deal →
                 </Link>
               </div>
-              <div className="absolute -bottom-6 left-6 h-40 w-40 rounded-full bg-accent/40 blur-3xl" />
-            </div>
+              <div className="pointer-events-none absolute -bottom-6 left-6 h-40 w-40 rounded-full bg-accent/40 blur-3xl" />
+            </motion.div>
           )}
         </div>
       </section>

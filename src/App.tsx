@@ -4,7 +4,6 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import CartDrawer from "./components/CartDrawer";
 import Toasts from "./components/Toasts";
-import AdminGate from "./components/AdminGate";
 import Home from "./pages/Home";
 import Shop from "./pages/Shop";
 import ProductDetail from "./pages/ProductDetail";
@@ -33,10 +32,10 @@ function StoreShell() {
   const isAdmin = pathname.startsWith("/admin");
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen w-full flex-col overflow-x-hidden">
       <ScrollToTop />
       {!isAdmin && <Header />}
-      <main className="flex-1">
+      <main className="flex-1 min-w-0">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/shop" element={<Shop />} />
@@ -56,7 +55,6 @@ function StoreShell() {
       </main>
       {!isAdmin && <Footer />}
       {!isAdmin && <CartDrawer />}
-      {!isAdmin && <AdminGate />}
       <Toasts />
     </div>
   );
